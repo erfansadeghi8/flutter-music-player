@@ -1,5 +1,6 @@
 // ignore_for_file: avoid_print, dead_null_aware_expression, dead_code
 
+import 'dart:async';
 import 'package:get/get.dart';
 import 'package:equalizer_flutter/equalizer_flutter.dart';
 import 'package:music_player/core/services/storage.dart';
@@ -16,6 +17,7 @@ class EqualizerController extends GetxController {
   var minLevel = 0;
   var maxLevel = 0;
   int? sessionId;
+  StreamSubscription? _playerStateSub;
   RxInt indexListEqualizer = 0.obs;
   RxMap<String, List<int>> equalizerPresets = <String, List<int>>{
     "Normal": [60000, 230000, 910000, 3600000, 14000000],
@@ -46,7 +48,7 @@ class EqualizerController extends GetxController {
       await _setupEqualizer();
       return;
     }
-    songController.audioPlayer.playerStateStream.listen((state) async {
+    _playerStateSub = songController.audioPlayer.playerStateStream.listen((state) async {
       if (state.playing && sessionId == null) {
         sessionId = songController.audioPlayer.androidAudioSessionId;
         if (sessionId != null) {
@@ -107,6 +109,7 @@ class EqualizerController extends GetxController {
 
   Future<void> toggleEqualizer(bool value) async {
     isEqEnabled.value = value;
+    await storage.saveIsOnEqulauzer(value);
     await EqualizerFlutter.setEnabled(value);
   }
 
@@ -173,6 +176,7 @@ class EqualizerController extends GetxController {
 
   @override
   void onClose() {
+    _playerStateSub?.cancel();
     // EqualizerFlutter.release();
     super.onClose();
   }

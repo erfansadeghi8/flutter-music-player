@@ -23,7 +23,7 @@ Future<void> main() async {
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.lyra.channel.audio',
       androidNotificationChannelName: 'Lyra Playback',
-      androidStopForegroundOnPause: false,
+      androidStopForegroundOnPause: true,
     ),
   );
   Get.put<LyraAudioHandler>(handler, permanent: true);

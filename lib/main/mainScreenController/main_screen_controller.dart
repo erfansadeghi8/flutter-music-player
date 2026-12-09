@@ -25,7 +25,7 @@ class MainController extends GetxController {
   void funThemeMode() {
     if (saveTheme == "light") {
       selectedmodeTheme.value = ThemeMode.light;
-    } else if (saveTheme == "Dark") {
+    } else if (saveTheme == "dark" || saveTheme == "Dark") {
       selectedmodeTheme.value = ThemeMode.dark;
     } else {
       selectedmodeTheme.value = ThemeMode.system;

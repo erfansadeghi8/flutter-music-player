@@ -46,7 +46,6 @@ class AppPages {
     GetPage(
       name: AppRouter.libraryListPage,
       page: () => LibraryListPage(),
-      arguments: Get.arguments,
     ),
   ];
 }

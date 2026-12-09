@@ -36,6 +36,7 @@ class WidgetTimer extends GetxController {
   }
 
   void start() {
+    if (selectedTotal <= 0 && total.value <= 0) return;
     isRun.value = true;
     if (!isTimerRunning.value) {
       if (total.value == 0 || total.value > selectedTotal) {
@@ -44,7 +45,9 @@ class WidgetTimer extends GetxController {
       }
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
         total.value--;
-        progress.value = (initialTotal - total.value) / initialTotal;
+        progress.value = initialTotal > 0
+            ? ((initialTotal - total.value) / initialTotal).clamp(0.0, 1.0)
+            : 0.0;
         hour.value = total.value ~/ 3600;
         minutes.value = (total.value % 3600) ~/ 60;
         seconds.value = total.value % 60;
@@ -91,10 +94,12 @@ class WidgetTimer extends GetxController {
   }
 
   void reset() async {
+    _timer?.cancel();
+    isTimerRunning.value = false;
     progress.value = 0;
     hour.value = 0;
     minutes.value = 0;
-    isRun = false.obs;
+    isRun.value = false;
     total.value = 0;
     hourString.value = "00";
     minutesString.value = "00";

@@ -39,8 +39,9 @@ class LyraAudioHandler extends BaseAudioHandler with SeekHandler {
     // Mirror player events into the AudioService playback state stream.
     player.playbackEventStream.listen((_) => _broadcast(), onError: (_) => _broadcast());
 
-    // Auto-advance when a track completes.
+    // Auto-advance when a track completes, and keep notification state in sync.
     _playerStateSub = player.playerStateStream.listen((state) async {
+      _broadcast();
       if (state.processingState == ProcessingState.completed) {
         if (_isRepeat) {
           final song = _currentSong;
@@ -202,6 +203,7 @@ class LyraAudioHandler extends BaseAudioHandler with SeekHandler {
           MediaControl.skipToPrevious,
           player.playing ? MediaControl.pause : MediaControl.play,
           MediaControl.skipToNext,
+          MediaControl.stop,
         ],
         systemActions: const {
           MediaAction.seek,
@@ -221,7 +223,13 @@ class LyraAudioHandler extends BaseAudioHandler with SeekHandler {
   // ─── BaseAudioHandler overrides ──────────────────────────────────────────
 
   @override
-  Future<void> play() async => player.play();
+  Future<void> play() async {
+    if (player.processingState == ProcessingState.idle && _currentSong != null) {
+      await _loadAndPlay(_currentSong!);
+      return;
+    }
+    await player.play();
+  }
 
   @override
   Future<void> pause() async => player.pause();

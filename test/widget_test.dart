@@ -1,31 +1,47 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:music_player/main.dart';
+import 'package:get/get.dart';
+import 'package:music_player/core/theme/themeCustomer.dart';
+import 'package:music_player/routes/Pages.dart';
 import 'package:music_player/routes/router.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(MyApp(initialRoute: AppRouter.mainscreen));
+  setUp(() {
+    Get.testMode = true;
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  tearDown(() {
+    Get.reset();
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  test('AppRouter defines expected route names', () {
+    expect(AppRouter.welcomepage, '/welcomepage');
+    expect(AppRouter.mainscreen, '/mainscreen');
+    expect(AppRouter.homescreen, '/homescreen');
+    expect(AppRouter.equalizerPage, '/equalizerPage');
+    expect(AppRouter.seeRecentlyPage, '/seeRecentlyPage');
+    expect(AppRouter.libraryListPage, '/librarylistpage');
+  });
+
+  test('AppPages registers all routes', () {
+    final names = AppPages.pages.map((p) => p.name).toList();
+    expect(names, contains(AppRouter.welcomepage));
+    expect(names, contains(AppRouter.mainscreen));
+    expect(names, contains(AppRouter.homescreen));
+    expect(names, contains(AppRouter.equalizerPage));
+    expect(names, contains(AppRouter.seeRecentlyPage));
+    expect(names, contains(AppRouter.libraryListPage));
+  });
+
+  testWidgets('GetMaterialApp builds with AppPages', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      GetMaterialApp(
+        initialRoute: AppRouter.welcomepage,
+        getPages: AppPages.pages,
+        theme: ThemeCustomer().themelightMode,
+      ),
+    );
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(GetMaterialApp), findsOneWidget);
   });
 }

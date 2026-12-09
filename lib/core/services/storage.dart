@@ -8,7 +8,7 @@ class Storage {
   }
 
   String readName() {
-    return box.read("name");
+    return box.read("name") ?? "";
   }
 
   bool isFoundName() {

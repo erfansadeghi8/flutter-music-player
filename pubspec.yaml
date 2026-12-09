@@ -16,7 +16,6 @@ dependencies:
   get: ^4.7.3
   lottie: ^3.5.1
   get_storage: ^2.1.1
-  asset_image_generator: ^3.1.1
   on_audio_query: ^2.9.0
   numberpicker: ^2.1.2
   firebase_core: ^4.14.0
@@ -24,14 +23,18 @@ dependencies:
   # firebase_crashlytics: ^5.3.0
   url_launcher: ^6.3.2
   flutter_local_notifications: ^22.3.0
-  audioplayers: ^6.8.1
-  equalizer_flutter: ^0.0.1
+  equalizer_flutter:
+    path: packages/equalizer_flutter
   just_audio: ^0.9.40
   marquee: ^2.3.0
   palette_generator: ^0.3.3+7
   audio_service: ^0.18.19
   path_provider: ^2.1.6
   permission_handler: ^13.0.2
+
+dependency_overrides:
+  on_audio_query_android:
+    path: packages/on_audio_query_android
 
 dev_dependencies:
   flutter_test:

@@ -363,21 +363,25 @@ class SongController extends GetxController {
 
   // ── Player listeners ──────────────────────────────────────────────────────
 
+  StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<Duration?>? _durationSub;
+  StreamSubscription<PlayerState>? _playerStateSub;
+
   void initplayer() {
     isplay.value = audioPlayer.playing;
 
-    audioPlayer.positionStream.listen((position) {
+    _positionSub = audioPlayer.positionStream.listen((position) {
       friesTime.value = position;
     });
 
-    audioPlayer.durationStream.listen((duration) {
+    _durationSub = audioPlayer.durationStream.listen((duration) {
       if (duration != null) tottalTime.value = duration;
     });
 
     // Sync isplay from actual player state.
     // Song completion / auto-advance is handled inside LyraAudioHandler's
     // playerStateStream listener so it works in the background too.
-    audioPlayer.playerStateStream.listen((state) {
+    _playerStateSub = audioPlayer.playerStateStream.listen((state) {
       isplay.value = state.playing;
     });
 
@@ -549,6 +553,9 @@ class SongController extends GetxController {
 
   @override
   void onClose() {
+    _positionSub?.cancel();
+    _durationSub?.cancel();
+    _playerStateSub?.cancel();
     // Save position but do NOT stop/dispose the player or the audio service.
     unawaited(saveCurrentPostion());
     // Detach the UI callback so stale references don't leak.
